@@ -1,0 +1,279 @@
+---
+description: rule for translation
+alwaysApply: true
+---
+
+# Translation Organization Rules
+
+## Overview
+This document establishes clear rules for organizing translations in the locale files to maintain consistency and avoid confusion.
+
+## Translation Section Rules
+
+### `common` Section
+**Purpose**: Shared translations used across multiple pages/components
+
+**Contains**:
+- Basic UI elements: `search`, `advancedSearch`, `clearFilters`, `edit`, `delete`, `create`, `view`
+- Reusable form field labels: `gender`, `nationality`, `address`, `prefecture`, `email`, `phone`
+- Reusable option values: `male`/`female`, JLPT levels (`n1`, `n2`, etc.), language levels (`native`, `business`, etc.)
+- Common actions: `next`, `previous`, `back`, `loading`, `error`
+- Basic status: `employed`/`unemployed`, `car`/`motorcycle`/`bicycle`/`walking`
+
+**Examples**:
+```json
+{
+  "common": {
+    "search": "Search",
+    "advancedSearch": "Advanced Search",
+    "gender": "Gender",
+    "male": "Male",
+    "female": "Female",
+    "edit": "Edit",
+    "delete": "Delete"
+  }
+}
+```
+
+### `companies` Section
+**Purpose**: Company-specific translations only
+
+**Contains**:
+- Company-specific labels: `companyName`, `representativeName`, `companyType`
+- Company-specific placeholders: `companyNamePlaceholder`, `representativeNamePlaceholder`
+- Company-specific error messages
+- Company-specific business logic terms
+
+**Examples**:
+```json
+{
+  "companies": {
+    "companyName": "Company Name",
+    "representativeName": "Representative Name",
+    "companyNamePlaceholder": "Enter company name",
+    "listed": "Listed Company",
+    "unlistedCapGe100m": "Unlisted Company (Capital ≥ 100M)"
+  }
+}
+```
+
+### `jobSeeker` Section
+**Purpose**: Job seeker-specific translations only
+
+**Contains**:
+- Job seeker-specific labels and placeholders
+- Job seeker-specific error messages
+- Job seeker-specific business logic terms
+
+**Examples**:
+```json
+{
+  "jobSeeker": {
+    "searchJobSeekerPlaceholder": "Search by name or email...",
+    "jobSeekerProfiles": "Job Seeker Profiles",
+    "createJobSeeker": "Create Job Seeker"
+  }
+}
+```
+
+### Other Sections
+- `accounts`: Account management specific translations
+- `dashboard`: Dashboard specific translations
+- `sidebar`: Sidebar navigation specific translations
+- `header`: Header specific translations
+
+## Implementation Guidelines
+
+### When to Use `common`
+- Use `common` for any translation that could be reused across different pages
+- If a field/option appears in multiple forms, it belongs in `common`
+- Basic UI elements that are not context-specific
+
+### When to Use Specific Sections
+- Use specific sections for context-specific translations
+- If a translation is only used within one domain (companies, job seekers, etc.), it belongs in that section
+- Business logic specific to one domain
+
+### Naming Conventions
+- Use camelCase for all translation keys
+- Be descriptive but concise
+- Use consistent naming patterns within each section
+
+## Examples of Correct Usage
+
+### ✅ Correct - Using `common` for shared elements
+```tsx
+// Search functionality used across multiple pages
+{ t('common.advancedSearch'); }
+{ t('common.search'); }
+{ t('common.gender'); }
+{ t('common.male'); }
+```
+
+### ✅ Correct - Using specific sections for domain-specific elements
+```tsx
+// Company-specific elements
+{ t('companies.companyName'); }
+{ t('companies.representativeName'); }
+
+// Job seeker-specific elements
+{ t('jobSeeker.searchJobSeekerPlaceholder'); }
+{ t('jobSeeker.jobSeekerProfiles'); }
+```
+
+### ❌ Incorrect - Mixing sections inconsistently
+```tsx
+// Don't do this - inconsistent placement
+{ t('companies.search'); } // Should be common.search
+{ t('common.companyName'); } // Should be companies.companyName
+```
+
+## Migration Rules
+When adding new translations:
+1. First check if it already exists in `common`
+2. If not in `common`, check if it's domain-specific
+3. Place in appropriate section based on usage
+4. Update existing code to use the correct section
+
+## Benefits
+- **Consistency**: Clear rules prevent confusion
+- **Reusability**: Common elements can be shared across pages
+- **Maintainability**: Easy to find and update translations
+- **Scalability**: Clear structure for adding new features
+# Translation Organization Rules
+
+## Overview
+This document establishes clear rules for organizing translations in the locale files to maintain consistency and avoid confusion.
+
+## Translation Section Rules
+
+### `common` Section
+**Purpose**: Shared translations used across multiple pages/components
+
+**Contains**:
+- Basic UI elements: `search`, `advancedSearch`, `clearFilters`, `edit`, `delete`, `create`, `view`
+- Reusable form field labels: `gender`, `nationality`, `address`, `prefecture`, `email`, `phone`
+- Reusable option values: `male`/`female`, JLPT levels (`n1`, `n2`, etc.), language levels (`native`, `business`, etc.)
+- Common actions: `next`, `previous`, `back`, `loading`, `error`
+- Basic status: `employed`/`unemployed`, `car`/`motorcycle`/`bicycle`/`walking`
+
+**Examples**:
+```json
+{
+  "common": {
+    "search": "Search",
+    "advancedSearch": "Advanced Search",
+    "gender": "Gender",
+    "male": "Male",
+    "female": "Female",
+    "edit": "Edit",
+    "delete": "Delete"
+  }
+}
+```
+
+### `companies` Section
+**Purpose**: Company-specific translations only
+
+**Contains**:
+- Company-specific labels: `companyName`, `representativeName`, `companyType`
+- Company-specific placeholders: `companyNamePlaceholder`, `representativeNamePlaceholder`
+- Company-specific error messages
+- Company-specific business logic terms
+
+**Examples**:
+```json
+{
+  "companies": {
+    "companyName": "Company Name",
+    "representativeName": "Representative Name",
+    "companyNamePlaceholder": "Enter company name",
+    "listed": "Listed Company",
+    "unlistedCapGe100m": "Unlisted Company (Capital ≥ 100M)"
+  }
+}
+```
+
+### `jobSeeker` Section
+**Purpose**: Job seeker-specific translations only
+
+**Contains**:
+- Job seeker-specific labels and placeholders
+- Job seeker-specific error messages
+- Job seeker-specific business logic terms
+
+**Examples**:
+```json
+{
+  "jobSeeker": {
+    "searchJobSeekerPlaceholder": "Search by name or email...",
+    "jobSeekerProfiles": "Job Seeker Profiles",
+    "createJobSeeker": "Create Job Seeker"
+  }
+}
+```
+
+### Other Sections
+- `accounts`: Account management specific translations
+- `dashboard`: Dashboard specific translations
+- `sidebar`: Sidebar navigation specific translations
+- `header`: Header specific translations
+
+## Implementation Guidelines
+
+### When to Use `common`
+- Use `common` for any translation that could be reused across different pages
+- If a field/option appears in multiple forms, it belongs in `common`
+- Basic UI elements that are not context-specific
+
+### When to Use Specific Sections
+- Use specific sections for context-specific translations
+- If a translation is only used within one domain (companies, job seekers, etc.), it belongs in that section
+- Business logic specific to one domain
+
+### Naming Conventions
+- Use camelCase for all translation keys
+- Be descriptive but concise
+- Use consistent naming patterns within each section
+
+## Examples of Correct Usage
+
+### ✅ Correct - Using `common` for shared elements
+```tsx
+// Search functionality used across multiple pages
+{ t('common.advancedSearch'); }
+{ t('common.search'); }
+{ t('common.gender'); }
+{ t('common.male'); }
+```
+
+### ✅ Correct - Using specific sections for domain-specific elements
+```tsx
+// Company-specific elements
+{ t('companies.companyName'); }
+{ t('companies.representativeName'); }
+
+// Job seeker-specific elements
+{ t('jobSeeker.searchJobSeekerPlaceholder'); }
+{ t('jobSeeker.jobSeekerProfiles'); }
+```
+
+### ❌ Incorrect - Mixing sections inconsistently
+```tsx
+// Don't do this - inconsistent placement
+{ t('companies.search'); } // Should be common.search
+{ t('common.companyName'); } // Should be companies.companyName
+```
+
+## Migration Rules
+When adding new translations:
+1. First check if it already exists in `common`
+2. If not in `common`, check if it's domain-specific
+3. Place in appropriate section based on usage
+4. Update existing code to use the correct section
+
+## Benefits
+- **Consistency**: Clear rules prevent confusion
+- **Reusability**: Common elements can be shared across pages
+- **Maintainability**: Easy to find and update translations
+- **Scalability**: Clear structure for adding new features

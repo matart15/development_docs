@@ -1,0 +1,121 @@
+scripts:
+  build: |
+    # cp ./.env.production ./.env
+    pnpm vite build
+  clean: git clean -xdf .turbo node_modules
+  coverage: vitest run --coverage
+  start:
+    dev: |
+      cp ./.env.localhost ./.env
+      pnpm vite
+    prod: |
+      cp ./.env.production ./.env
+      pnpm vite
+  lint:
+    default: nps lint.react && nps lint.zod-script && nps lint.edge
+    react: TIMING=1 pnpm eslint "./src/**/*.{js,ts,tsx,json}" --quiet
+    edge: deno lint supabase/functions/**/*.ts
+    zod-script: deno lint generate-zod-schema.ts
+    fix:
+      default: nps lint.fix.react && nps lint.fix.edge && nps lint.fix.script
+      react: TIMING=1 pnpm eslint "./src/**/*.{js,ts,tsx,json}" --fix
+      edge: deno lint supabase/functions/**/*.ts --fix && deno fmt supabase/functions/**/*.ts
+      zod-script: deno fmt --config deno.json generate-zod-schema.ts
+  test:
+    default: nps test.edge && nps test.react
+    react:
+      default: pnpm vitest run
+      watch: pnpm vitest watch
+    edge:
+      default: deno test supabase/functions/**/*.test.ts
+      watch: deno test supabase/functions/**/*.test.ts --watch
+  typecheck:
+    default: nps typecheck.react && nps typecheck.edge && nps typecheck.settings && nps typecheck.script && nps typecheck.find-unused-exports
+    react: pnpm tsc --noEmit -p tsconfig.app.json
+    settings: pnpm tsc --noEmit -p tsconfig.node.json
+    edge: deno check supabase/functions/**/*.ts
+    script: deno check generate-zod-schema.ts
+    find-unused-exports: pnpm find-unused-exports --module-glob "src/utils/**/*.{ts,tsx}" --import-map '{"imports":{"@/*":"./src/*"}}'
+    db: |
+      pnpm config set script-shell "/bin/bash"
+      source supabase/.env.production
+      pnpm supabase db lint --db-url $SUPABASE_DB_URL
+  db:
+    start:
+      default: nps db.start.docker && nps db.start.fn
+      docker: pnpm supabase start
+      fn: pnpm supabase functions serve
+    stop:
+      default: pnpm supabase stop
+      no-backup: pnpm supabase stop --no-backup
+    test: pnpm supabase db test
+    lintTmpDisabled: pnpm supabase db lint
+    generate:
+      local: |
+        pnpx supabase gen types typescript --local > supabase/functions/_shared/database.ts
+        cp -f supabase/functions/_shared/database.ts src/__generated__/database.ts
+      remote: |
+        pnpm config set script-shell "/bin/bash"
+        source supabase/.env.production
+        pnpm supabase gen types typescript --db-url $SUPABASE_DB_URL > supabase/functions/_shared/database.ts
+        cp -f supabase/functions/_shared/database.ts src/__generated__/database.ts
+    reset:
+      local: pnpm supabase db reset
+    rebuild:
+      local: |
+        rm -rf seed.sql
+        nps db.stop.no-backup
+        nps db.start.docker
+        nps db.migrate.local
+        nps db.snaplet.generate
+        nps db.reset.local
+    migrate:
+      local: pnpm supabase migration up --local
+      remote: |
+        pnpm config set script-shell "/bin/bash"
+        source ./supabase/.env.production
+        pnpm supabase migration up --db-url $SUPABASE_DB_URL
+    push:
+      remote: |
+        pnpm config set script-shell "/bin/bash"; source ./supabase/.env.production
+        pnpm supabase db push --db-url $SUPABASE_DB_URL
+    loginWithOldToken: pnpm supabase@1.112.0 login
+    login: pnpm supabase login --no-browser
+    pull:
+      local: pnpm supabase db pull --local --schema public,storage,graphql_public
+      remote: |
+        pnpm config set script-shell "/bin/bash"
+        source supabase/.env.production
+        pnpm supabase db pull --db-url $SUPABASE_DB_URL --schema public,storage,graphql_public
+    dump:
+      default: nps db.dump.schema && nps db.dump.data && nps db.dump.role
+      schema: |
+        pnpm config set script-shell "/bin/bash"
+        source supabase/.env.production
+        pnpm supabase db dump -f supabase/db/schema.sql --db-url $SUPABASE_DB_URL
+      data: |
+        pnpm config set script-shell "/bin/bash"
+        source supabase/.env.production
+        pnpm supabase db dump -f supabase/db/data.sql --db-url $SUPABASE_DB_URL --data-only
+      role: |
+        pnpm config set script-shell "/bin/bash"
+        source supabase/.env.production
+        pnpm supabase db dump -f supabase/db/role.sql --db-url $SUPABASE_DB_URL --role-only
+    zod: |
+      deno run --allow-all generate-zod-schema.ts
+      cp -f ./supabase/functions/_shared/schema.ts ./src/__generated__/schema.ts
+      cp -f ./supabase/functions/_shared/basejump_schema.ts ./src/__generated__/basejump_schema.ts
+      cp -f ./supabase/functions/_shared/edgeSchema.ts ./src/__generated__/edgeSchema.ts
+  deploy:
+    firebase:
+      production: |
+        nps build &&
+        firebase deploy -P default --only hosting
+      staging: |
+        nps build &&
+        firebase hosting:channel:deploy staging --expires 30d
+  fn:
+    deploy: |
+      pnpm config set script-shell "/bin/bash"
+      source supabase/.env.production
+      pnpm supabase functions deploy --project-ref $SUPABASE_PROJECT_REF

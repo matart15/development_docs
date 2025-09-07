@@ -1,0 +1,62 @@
+name: Notify Slack on Pull Request
+
+on:
+  pull_request:
+    types: [opened, reopened, edited]
+    branches:
+      - main
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Slack
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+        run: |
+          # PRデータを取得
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          PR_URL="${{ github.event.pull_request.html_url }}"
+          PR_USER="${{ github.event.pull_request.user.login }}"
+          REPO="${{ github.repository }}"
+          PR_ACTION="${{ github.event.action }}"
+          BASE_BRANCH="${{ github.event.pull_request.base.ref }}"
+          HEAD_BRANCH="${{ github.event.pull_request.head.ref }}"
+
+          # アクションに応じた見出し
+          case "$PR_ACTION" in
+            opened) STATUS="📥 *New Pull Request*" ;;
+            reopened) STATUS="♻️ *Reopened Pull Request*" ;;
+            edited) STATUS="✏️ *Edited Pull Request*" ;;
+            *) STATUS="📣 *Pull Request Update*" ;;
+          esac
+
+          # SlackチャンネルID
+          CHANNEL_ID="C096Q2UBNTW"
+
+          # Slack通知（Block Kit形式）
+          curl -X POST https://slack.com/api/chat.postMessage \
+            -H "Authorization: Bearer $SLACK_BOT_TOKEN" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d "{
+              \"channel\": \"$CHANNEL_ID\",
+              \"blocks\": [
+                {
+                  \"type\": \"section\",
+                  \"text\": {
+                    \"type\": \"mrkdwn\",
+                    \"text\": \"$STATUS\\n*<${PR_URL}|${PR_TITLE}>* by \`${PR_USER}\`\\n\\n*Repository:* \`${REPO}\`\\n*Branch:* \`${HEAD_BRANCH}\` → \`${BASE_BRANCH}\`\"
+                  }
+                },
+                {
+                  \"type\": \"actions\",
+                  \"elements\": [
+                    {
+                      \"type\": \"button\",
+                      \"text\": { \"type\": \"plain_text\", \"text\": \"View Pull Request\" },
+                      \"url\": \"${PR_URL}\"
+                    }
+                  ]
+                }
+              ]
+            }"

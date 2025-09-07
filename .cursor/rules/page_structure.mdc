@@ -1,0 +1,106 @@
+---
+description: src/pages directory File Organization with Language Routing
+alwaysApply: true
+---
+
+## Language-Aware Pages Structure
+
+/src
+  /pages
+    /index.tsx                   # Root redirect to default language (/ja or /en)
+    /_app.tsx                    # Root layout with LanguageProvider (inside Router context)
+    /-[lang]/                    # Optional language segment (Generouted convention)
+      /index.tsx                 # Language-aware dashboard redirect based on user role
+      /(no_login)/               # Pathless layout group for public pages
+        /login.tsx               # Must include language switcher and use useLanguage()
+        /register.tsx            # Must include language switcher and use useLanguage()
+      /(logged_in)/              # Pathless layout group for protected pages
+        /_layout.tsx             # Layout for authenticated pages with error handling
+        /[pagename]/
+          /index.tsx             # all pages should have own folder and index.tsx. Most minimal codes should be here. getting url params query etc. then pass all other logics to containerx
+          /_components           # only internal parts of current page. cant be imported from other pages
+            /ui/                 # dumb components. only allow react, @/components imports. use shadcn
+            /hooks/              # non ui logics. not allow _ui, @/components imports
+            /container/          # smart components (no HTML/JSX elements). connect ui and logic. only allow _ui, _hooks. disallow html, css classes, direct rendering
+        /admin/
+          /index.tsx
+        /company/
+          /index.tsx
+          /setup.tsx
+        /job-seeker/
+          /index.tsx
+        /profile/
+          /setup.tsx
+        /users/
+          /index.tsx
+          # ... user management pages
+
+## Page Container Responsibilities
+
+### Early Returns and Error Handling
+- **Page containers** should handle all early returns for loading states and error checks
+- **Page containers** should implement loading/error UI rendering logic (early return component UI code should be in _components/ui)
+- **Page containers** should only render form containers or UI components when data is valid and ready
+- **Page containers** should not pass undefined or loading states down to child components
+- **Page containers** should provide clean, validated data to child components
+
+### Data Flow Pattern
+1. **Page index.tsx**: Get URL params/queries, handle basic routing logic
+2. **Page container**: Prepare data, handle loading/errors, validate data integrity
+3. **Form container**: Create form with validated data as default values
+4. **UI components**: Render with guaranteed valid data
+
+## Global Structure
+
+  /components                    # shared components. used from 2 or more places
+    /ui                          # shadcn components. only edit styles
+    /LanguageLink.tsx            # Language-aware Link component (replaces React Router Link)
+    /[other components]          # other shared components
+  /hooks
+    /useLanguage.ts              # Language context hook
+    /db
+      /[table-name]
+        /mutations               # individual mutation hooks (useCreate[Table], useUpdate[Table], useDelete[Table])
+        /queries                 # individual query hooks (useGet[Table], useGet[Tables])
+  /contexts
+    /LanguageContext.tsx         # Language context provider (URL as source of truth)
+    /[other contexts]            # other React context providers
+  /libs
+    /consts                      # constants and configuration values
+    /utils                       # utility functions and helpers
+    /types                       # TypeScript type definitions
+    /api                         # API client and request handlers
+  /services                      # business logic and external service integrations
+  /types                         # global type definitions and interfaces
+  /utils                         # global utility functions
+  /styles                        # global styles and theme configuration
+  /assets                        # static assets (images, icons, etc.)
+  /locales                       # internationalization files
+    /ja.json                     # Japanese translations
+    /en.json                     # English translations
+  /__generated__                 # auto-generated files (schema, types, etc.)
+    /schema.ts                   # Zod schemas
+    /database.ts                 # Supabase types
+
+## Language Routing Rules
+
+### Page Requirements
+- use generouted as routing library
+- All pages under `-[lang]/` must use `useLanguage()` hook
+- Auth pages (login, register) must include language switcher buttons
+- All text must use `t('key')` function, never hardcode text
+- Use `useNavigate()` + `useLanguage()` for programmatic navigation with language support
+- Use `LanguageLink` component instead of React Router `Link`
+- Layout files must include `export function Catch()` for error handling (full-page errors)
+
+### Generouted Conventions
+- `-[lang]` creates optional language segments: `/ja/page`, `/en/page`, `/page`
+- `(no_login)` and `(logged_in)` are pathless layout groups
+- `_layout.tsx` applies to all routes in the directory and subdirectories
+- `index.tsx` represents the route itself
+- `_layout.tsx` applies to all routes in the directory and subdirectories
+- `index.tsx` represents the route itself
+
+
+## no unnecessary files
+- no index file that imports exports. just export from file directly

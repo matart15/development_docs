@@ -1,0 +1,7 @@
+---
+description: src/pages directory File Organization
+alwaysApply: true
+---
+
+- use types from "src/__generated__/schema.ts" zod schema
+- "src/__generated__/database.ts" file is just for supabase client to detect types. use "src/__generated__/schema.ts"

@@ -1,0 +1,63 @@
+name: Notify Slack on Push
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Get commit info
+        id: commit-info
+        run: |
+          echo "commit_hash=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
+          echo "commit_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+          echo "commit_message=$(git log -1 --pretty=format:'%s')" >> $GITHUB_OUTPUT
+          echo "commit_author=$(git log -1 --pretty=format:'%an')" >> $GITHUB_OUTPUT
+          echo "changed_files=$(git diff --name-only HEAD~1 HEAD | wc -l)" >> $GITHUB_OUTPUT
+
+      - name: Notify Slack
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN_PUSH }}
+        run: |
+          CHANNEL="C096Q2UBNTW"
+
+          # コミット情報を取得
+          COMMIT_HASH="${{ steps.commit-info.outputs.commit_hash }}"
+          COMMIT_SHORT="${{ steps.commit-info.outputs.commit_short }}"
+          COMMIT_MESSAGE="${{ steps.commit-info.outputs.commit_message }}"
+          COMMIT_AUTHOR="${{ steps.commit-info.outputs.commit_author }}"
+          CHANGED_FILES="${{ steps.commit-info.outputs.changed_files }}"
+
+          # Slackメッセージを作成
+          MESSAGE="🚀 *New push to ${{ github.repository }}*
+
+          *Commit:* \`$COMMIT_SHORT\`
+          *Author:* $COMMIT_AUTHOR
+          *Message:* $COMMIT_MESSAGE
+          *Changed files:* $CHANGED_FILES
+          *Branch:* \`${{ github.ref_name }}\`
+          *Time:* $(date -u '+%Y-%m-%d %H:%M:%S UTC')
+
+          <https://github.com/${{ github.repository }}/commit/$COMMIT_HASH|View commit on GitHub>"
+
+          # Slackに通知
+          curl -X POST https://slack.com/api/chat.postMessage \
+            -H "Authorization: Bearer $SLACK_BOT_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{
+                  \"channel\": \"$CHANNEL\",
+                  \"text\": \"$MESSAGE\",
+                  \"mrkdwn\": true
+                }" \
+            --fail-with-body || {
+              echo "Failed to send Slack notification"
+              exit 1
+            }

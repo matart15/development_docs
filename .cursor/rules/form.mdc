@@ -1,0 +1,16 @@
+---
+description: all form pages should follow this implementation rule
+globs:
+alwaysApply: true
+---
+
+# Form Implementation Rules
+
+- all form pages should follow this implementation rule
+- Step 1: Check url params and queries in index.tsx, display loading/error, only render container with good data
+- Step 2: Container prepares data, display loading/error, only render form container with good data  
+- Step 3: Form container creates form with data as default data then renders form component
+- No useEffect for form population
+- No undefined values in data flow
+- Clear separation of concerns at each step
+

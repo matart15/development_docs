@@ -1,0 +1,15 @@
+{
+  "name": "eslint-plugin-translations",
+  "version": "1.0.0",
+  "description": "ESLint plugin for translation key validation",
+  "main": "index.js",
+  "type": "module",
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "translations",
+    "i18n"
+  ],
+  "author": "Shigoto Village Plus",
+  "license": "MIT"
+}

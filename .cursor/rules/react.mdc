@@ -1,0 +1,18 @@
+---
+description: React Development and Language Routing Rules
+alwaysApply: true
+---
+
+## React Development Rules
+- avoid side effects as much as possible ( useEffect ... )
+- use types from "src/__generated__/schema.ts" zod schema
+- "src/__generated__/database.ts" file is just for supabase client to detect types. use "src/__generated__/schema.ts"
+- use shadcn-ui
+- use react-hook-form
+- use @tanstack/react-query
+  - when update data, don't forget to invalidate related query
+  - put all query keys into const 
+- use src/components/SpecComponents/SpecForm for form components
+- use src/components/SpecComponents for inputs
+- Use LanguageLink for all internal navigation links. Use regular <a> tags only for external links, anchor links (#section), mailto:, tel:, and download links.
+- dont use console.warn. even eslint is forbid it during development use console.log if its debugging purpose. we will remove it later

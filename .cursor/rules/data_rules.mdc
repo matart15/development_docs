@@ -1,0 +1,17 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+data fetching functions should be structured
+/src
+  /hooks
+    /db
+      /[table-name]
+        /mutations               # logics that changes db. use tanstack-router
+        /queries                 # logics that does not change db. use tanstack-router
+
+- make sure to create fetch function separately
+- use supabase
+- put query keys into const
