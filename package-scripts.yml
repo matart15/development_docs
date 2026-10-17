@@ -1,4 +1,8 @@
 scripts:
+  local:
+    db:
+      stop: nps db.stop.default
+      generate: nps db.generate.local
   build: |
     # cp ./.env.production ./.env
     pnpm vite build
@@ -30,17 +34,23 @@ scripts:
       default: deno test supabase/functions/**/*.test.ts
       watch: deno test supabase/functions/**/*.test.ts --watch
   typecheck:
-    default: nps typecheck.react && nps typecheck.edge && nps typecheck.settings && nps typecheck.script && nps typecheck.find-unused-exports
+    default: nps typecheck.react && nps typecheck.edge && nps typecheck.settings && nps typecheck.zod-script && nps typecheck.find-unused-exports
     react: pnpm tsc --noEmit -p tsconfig.app.json
     settings: pnpm tsc --noEmit -p tsconfig.node.json
     edge: deno check supabase/functions/**/*.ts
-    script: deno check generate-zod-schema.ts
+    zod-script: deno check generate-zod-schema.ts
     find-unused-exports: pnpm find-unused-exports --module-glob "src/utils/**/*.{ts,tsx}" --import-map '{"imports":{"@/*":"./src/*"}}'
     db: |
       pnpm config set script-shell "/bin/bash"
       source supabase/.env.production
       pnpm supabase db lint --db-url $SUPABASE_DB_URL
   db:
+    local:
+      start: nps db.start.default
+      stop: nps db.stop.default
+      migrate: nps db.migrate.local
+      generate: nps db.generate.local
+      reset: nps db.reset.local
     start:
       default: nps db.start.docker && nps db.start.fn
       docker: pnpm supabase start
